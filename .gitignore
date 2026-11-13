@@ -1,5 +1,6 @@
 # Gradle generated files
 .gradle/
+**/.gradle-user-home/
 build/
 **/build/
 

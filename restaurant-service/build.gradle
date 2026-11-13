@@ -6,7 +6,7 @@ plugins {
 
 group = 'startup.vn'
 version = '0.0.1-SNAPSHOT'
-description = 'resturant-service'
+description = 'restaurant-service'
 
 java {
     toolchain {

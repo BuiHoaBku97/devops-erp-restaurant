@@ -1,6 +1,6 @@
 spring:
   application:
-    name: resturant-service
+    name: restaurant-service
 
   datasource:
     url: ${DB_URL}
