@@ -1,0 +1,181 @@
+services:
+
+  user-db-service:
+    image: postgres:17-alpine
+    container_name: user-db-container
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=user_db
+      - POSTGRES_USER=${USER-DB_USERNAME}
+      - POSTGRES_PASSWORD=${USER-DB_PW}
+    ports:
+      - "${USER-DB-PORT}:${PORT}"
+    volumes:
+      - user-db-service-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d user_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - user-net
+  restaurant-db-service:
+    image: postgres:17-alpine
+    container_name: restaurant-db-container
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=restaurant_db
+      - POSTGRES_USER=${RESTAURANT-DB_USERNAME}
+      - POSTGRES_PASSWORD=${RESTAURANT-DB-PW}
+    ports:
+      - "${RESTAURANT-DB-PORT}:${PORT}"
+    volumes:
+      - restaurant-db-service-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d restaurant_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - restaurant-net
+  order-db-service:
+    image: postgres:17-alpine
+    container_name: order-db-container
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=order_db
+      - POSTGRES_USER=${ORDER-DB_USERNAME}
+      - POSTGRES_PASSWORD=${ORDER-DB_PW}
+    ports:
+      - "${ORDER-DB-PORT}:${PORT}"
+    volumes:
+      - order-db-service-data:/var/lib/posgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d order_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - order-net
+  notification-db-service:
+    image: postgres:17-alpine
+    container_name: notification-db-container
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=notification_db
+      - POSTGRES_USER=${NOTIFICATION-DB_USERNAME}
+      - POSTGRES_PASSWORD=${NOTIFICATION-DB_PW}
+    ports:
+      - "${NOTIFICATION-DB-PORT}:${PORT}"
+    volumes:
+      - notification-db-service-data:/var/lib/postgres/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d notification_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - notification-net
+
+  user-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: user-service:latest
+    container_name: user-container
+    ports:
+      - "8081:8081"
+    environment:
+      - DB_URL=${USER-DB_URL}
+      - DB_USERNAME=${USER-DB_USERNAME}
+      - DB_PW=${USER-DB_PW}
+    restart: unless-stopped
+    depends_on:
+      user-db-service:
+        condition: service_healthy
+    networks:
+      - user-net
+      - erp-ss05-net
+
+  order-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: order-service:latest
+    container_name: order-container
+    ports:
+      - "8082:8082"
+    environment:
+      - DB_URL=${ORDER-DB_URL}
+      - DB_USERNAME=${ORDER-DB_USERNAME}
+      - DB_PW=${ORDER-DB_PW}
+    restart: unless-stopped
+    depends_on:
+      order-db-service:
+        condition: service_healthy
+    networks:
+      - order-net
+      - erp-ss05-net
+
+  restaurant-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: restaurant-service:latest
+    container_name: restaurant-container
+    ports:
+      - "8083:8083"
+    environment:
+      - DB_URL=${RESTAURANT-DB_URL}
+      - DB_USERNAME=${RESTAURANT-DB_USER}
+      - DB_PW=${RESTAURANT-DB_PW}
+    restart: unless-stopped
+    depends_on:
+      restaurant-db-service:
+        condition: service_healthy
+    networks:
+      - restaurant-net
+      - erp-ss05-net
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: notification-service:latest
+    container_name: notification-container
+    restart: unless-stopped
+    ports:
+      - "8084:8084"
+    environment:
+      - DB_URL=${NOTIFICATION-DB_URL}
+      - DB_USERNAME=${NOTIFICATION-DB_USERNAME}
+      - DB_PW=${NOTIFICATION-DB_PW}
+    depends_on:
+      notification-db-service:
+        condition: service_healthy
+    networks:
+      - notification-net
+      - erp-ss05-net
+
+volumes:
+  user-db-service-data:
+  order-db-service-data:
+  restaurant-db-service-data:
+  notification-db-service-data:
+
+networks:
+  user-net:
+    name: user-net
+    driver: bridge
+  order-net:
+    name: order-net
+    driver: bridge
+  restaurant-net:
+    name: restaurant-net
+    driver: bridge
+  notification-net:
+    name: notification-net
+    driver: bridge
+  erp-ss05-net:
+    name: erp-ss05-net
+    driver: bridge
