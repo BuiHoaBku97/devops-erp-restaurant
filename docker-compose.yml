@@ -6,10 +6,10 @@ services:
     restart: unless-stopped
     environment:
       - POSTGRES_DB=user_db
-      - POSTGRES_USER=${USER-DB_USERNAME}
-      - POSTGRES_PASSWORD=${USER-DB_PW}
+      - POSTGRES_USER=${USER_DB_USERNAME}
+      - POSTGRES_PASSWORD=${USER_DB_PW}
     ports:
-      - "${USER-DB-PORT}:${PORT}"
+      - "${USER_DB_PORT}:${POSTGRES_PORT}"
     volumes:
       - user-db-service-data:/var/lib/postgresql/data
     healthcheck:
@@ -25,10 +25,10 @@ services:
     restart: unless-stopped
     environment:
       - POSTGRES_DB=restaurant_db
-      - POSTGRES_USER=${RESTAURANT-DB_USERNAME}
-      - POSTGRES_PASSWORD=${RESTAURANT-DB-PW}
+      - POSTGRES_USER=${RESTAURANT_DB_USERNAME}
+      - POSTGRES_PASSWORD=${RESTAURANT_DB_PW}
     ports:
-      - "${RESTAURANT-DB-PORT}:${PORT}"
+      - "${RESTAURANT_DB_PORT}:${POSTGRES_PORT}"
     volumes:
       - restaurant-db-service-data:/var/lib/postgresql/data
     healthcheck:
@@ -44,12 +44,12 @@ services:
     restart: unless-stopped
     environment:
       - POSTGRES_DB=order_db
-      - POSTGRES_USER=${ORDER-DB_USERNAME}
-      - POSTGRES_PASSWORD=${ORDER-DB_PW}
+      - POSTGRES_USER=${ORDER_DB_USERNAME}
+      - POSTGRES_PASSWORD=${ORDER_DB_PW}
     ports:
-      - "${ORDER-DB-PORT}:${PORT}"
+      - "${ORDER_DB_PORT}:${POSTGRES_PORT}"
     volumes:
-      - order-db-service-data:/var/lib/posgresql/data
+      - order-db-service-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d order_db"]
       interval: 10s
@@ -63,12 +63,12 @@ services:
     restart: unless-stopped
     environment:
       - POSTGRES_DB=notification_db
-      - POSTGRES_USER=${NOTIFICATION-DB_USERNAME}
-      - POSTGRES_PASSWORD=${NOTIFICATION-DB_PW}
+      - POSTGRES_USER=${NOTIFICATION_DB_USERNAME}
+      - POSTGRES_PASSWORD=${NOTIFICATION_DB_PW}
     ports:
-      - "${NOTIFICATION-DB-PORT}:${PORT}"
+      - "${NOTIFICATION_DB_PORT}:${POSTGRES_PORT}"
     volumes:
-      - notification-db-service-data:/var/lib/postgres/data
+      - notification-db-service-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d notification_db"]
       interval: 10s
@@ -79,16 +79,16 @@ services:
 
   user-service:
     build:
-      context: .
+      context: ./user-service
       dockerfile: Dockerfile
     image: user-service:latest
     container_name: user-container
     ports:
       - "8081:8081"
     environment:
-      - DB_URL=${USER-DB_URL}
-      - DB_USERNAME=${USER-DB_USERNAME}
-      - DB_PW=${USER-DB_PW}
+      - DB_URL=${USER_DB_URL}
+      - DB_USERNAME=${USER_DB_USERNAME}
+      - DB_PW=${USER_DB_PW}
     restart: unless-stopped
     depends_on:
       user-db-service:
@@ -99,16 +99,16 @@ services:
 
   order-service:
     build:
-      context: .
+      context: ./order-service
       dockerfile: Dockerfile
     image: order-service:latest
     container_name: order-container
     ports:
       - "8082:8082"
     environment:
-      - DB_URL=${ORDER-DB_URL}
-      - DB_USERNAME=${ORDER-DB_USERNAME}
-      - DB_PW=${ORDER-DB_PW}
+      - DB_URL=${ORDER_DB_URL}
+      - DB_USERNAME=${ORDER_DB_USERNAME}
+      - DB_PW=${ORDER_DB_PW}
     restart: unless-stopped
     depends_on:
       order-db-service:
@@ -119,16 +119,16 @@ services:
 
   restaurant-service:
     build:
-      context: .
+      context: ./restaurant-service
       dockerfile: Dockerfile
     image: restaurant-service:latest
     container_name: restaurant-container
     ports:
       - "8083:8083"
     environment:
-      - DB_URL=${RESTAURANT-DB_URL}
-      - DB_USERNAME=${RESTAURANT-DB_USER}
-      - DB_PW=${RESTAURANT-DB_PW}
+      - DB_URL=${RESTAURANT_DB_URL}
+      - DB_USERNAME=${RESTAURANT_DB_USERNAME}
+      - DB_PW=${RESTAURANT_DB_PW}
     restart: unless-stopped
     depends_on:
       restaurant-db-service:
@@ -139,7 +139,7 @@ services:
 
   notification-service:
     build:
-      context: .
+      context: ./notification-service
       dockerfile: Dockerfile
     image: notification-service:latest
     container_name: notification-container
@@ -147,9 +147,9 @@ services:
     ports:
       - "8084:8084"
     environment:
-      - DB_URL=${NOTIFICATION-DB_URL}
-      - DB_USERNAME=${NOTIFICATION-DB_USERNAME}
-      - DB_PW=${NOTIFICATION-DB_PW}
+      - DB_URL=${NOTIFICATION_DB_URL}
+      - DB_USERNAME=${NOTIFICATION_DB_USERNAME}
+      - DB_PW=${NOTIFICATION_DB_PW}
     depends_on:
       notification-db-service:
         condition: service_healthy
