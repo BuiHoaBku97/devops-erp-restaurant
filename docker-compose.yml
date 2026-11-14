@@ -89,6 +89,7 @@ services:
       - DB_URL=${USER_DB_URL}
       - DB_USERNAME=${USER_DB_USERNAME}
       - DB_PW=${USER_DB_PW}
+      - EUREKA_SERVER_HOST=discovery-service
     restart: unless-stopped
     depends_on:
       user-db-service:
@@ -109,6 +110,7 @@ services:
       - DB_URL=${ORDER_DB_URL}
       - DB_USERNAME=${ORDER_DB_USERNAME}
       - DB_PW=${ORDER_DB_PW}
+      - EUREKA_SERVER_HOST=discovery-service
     restart: unless-stopped
     depends_on:
       order-db-service:
@@ -129,6 +131,7 @@ services:
       - DB_URL=${RESTAURANT_DB_URL}
       - DB_USERNAME=${RESTAURANT_DB_USERNAME}
       - DB_PW=${RESTAURANT_DB_PW}
+      - EUREKA_SERVER_HOST=discovery-service
     restart: unless-stopped
     depends_on:
       restaurant-db-service:
@@ -150,6 +153,7 @@ services:
       - DB_URL=${NOTIFICATION_DB_URL}
       - DB_USERNAME=${NOTIFICATION_DB_USERNAME}
       - DB_PW=${NOTIFICATION_DB_PW}
+      - EUREKA_SERVER_HOST=discovery-service
     depends_on:
       notification-db-service:
         condition: service_healthy
@@ -166,11 +170,24 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - USER_SERVICE_HOST= user-service
-      - ORDER_SERVICE_HOST= order-service
-      - RESTAURANT_SERVICE_HOST= restaurant-service
-      - NOTIFICATION_SERVICE_HOST= notification-service
+      - USER_SERVICE_HOST=user-service
+      - ORDER_SERVICE_HOST=order-service
+      - RESTAURANT_SERVICE_HOST=restaurant-service
+      - NOTIFICATION_SERVICE_HOST=notification-service
+      - EUREKA_SERVER_HOST=discovery-service
 
+    networks:
+      - erp-ss05-net
+
+  discovery-service:
+    build:
+      context: ./discovery-service
+      dockerfile: Dockerfile
+    image: discovery-service:latest
+    container_name: discovery-container
+    restart: unless-stopped
+    ports:
+      - "8761:8761"
     networks:
       - erp-ss05-net
 
