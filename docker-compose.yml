@@ -4,6 +4,8 @@ services:
     image: postgres:17-alpine
     container_name: user-db-container
     restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.10
     environment:
       - POSTGRES_DB=user_db
       - POSTGRES_USER=${USER_DB_USERNAME}
@@ -23,6 +25,8 @@ services:
     image: postgres:17-alpine
     container_name: restaurant-db-container
     restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.10
     environment:
       - POSTGRES_DB=restaurant_db
       - POSTGRES_USER=${RESTAURANT_DB_USERNAME}
@@ -42,6 +46,8 @@ services:
     image: postgres:17-alpine
     container_name: order-db-container
     restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.10
     environment:
       - POSTGRES_DB=order_db
       - POSTGRES_USER=${ORDER_DB_USERNAME}
@@ -61,6 +67,8 @@ services:
     image: postgres:17-alpine
     container_name: notification-db-container
     restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.10
     environment:
       - POSTGRES_DB=notification_db
       - POSTGRES_USER=${NOTIFICATION_DB_USERNAME}
@@ -89,11 +97,19 @@ services:
       - DB_PW=${USER_DB_PW}
       - EUREKA_SERVER_HOST=discovery-service
     restart: unless-stopped
+    mem_limit: 192m
+    cpus: 0.25
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
     depends_on:
       user-db-service:
         condition: service_healthy
       discovery-service:
-        condition: service_started
+        condition: service_healthy
     networks:
       - user-net
       - erp-ss05-net
@@ -110,11 +126,19 @@ services:
       - DB_PW=${ORDER_DB_PW}
       - EUREKA_SERVER_HOST=discovery-service
     restart: unless-stopped
+    mem_limit: 192m
+    cpus: 0.25
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8082/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
     depends_on:
       order-db-service:
         condition: service_healthy
       discovery-service:
-        condition: service_started
+        condition: service_healthy
     networks:
       - order-net
       - erp-ss05-net
@@ -131,11 +155,19 @@ services:
       - DB_PW=${RESTAURANT_DB_PW}
       - EUREKA_SERVER_HOST=discovery-service
     restart: unless-stopped
+    mem_limit: 192m
+    cpus: 0.25
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8083/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
     depends_on:
       restaurant-db-service:
         condition: service_healthy
       discovery-service:
-        condition: service_started
+        condition: service_healthy
     networks:
       - restaurant-net
       - erp-ss05-net
@@ -152,11 +184,19 @@ services:
       - DB_USERNAME=${NOTIFICATION_DB_USERNAME}
       - DB_PW=${NOTIFICATION_DB_PW}
       - EUREKA_SERVER_HOST=discovery-service
+    mem_limit: 192m
+    cpus: 0.25
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8084/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
     depends_on:
       notification-db-service:
         condition: service_healthy
       discovery-service:
-        condition: service_started
+        condition: service_healthy
     networks:
       - notification-net
       - erp-ss05-net
@@ -167,18 +207,31 @@ services:
     image: gateway-service:latest
     container_name: gateway-container
     restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.25
     ports:
       - "8080:8080"
     environment:
-      - USER_SERVICE_HOST=user-service
-      - ORDER_SERVICE_HOST=order-service
-      - RESTAURANT_SERVICE_HOST=restaurant-service
-      - NOTIFICATION_SERVICE_HOST=notification-service
       - EUREKA_SERVER_HOST=discovery-service
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
     depends_on:
       discovery-service:
-        condition: service_started
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      restaurant-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
 
     networks:
       - erp-ss05-net
@@ -190,10 +243,18 @@ services:
     image: discovery-service:latest
     container_name: discovery-container
     restart: unless-stopped
+    mem_limit: 192m
+    cpus: 0.15
     environment:
         - EUREKA_SERVER_HOST=discovery-service
     ports:
       - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8761/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     networks:
       - erp-ss05-net
 

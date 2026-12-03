@@ -20,4 +20,4 @@ RUN addgroup -S spring && adduser -S spring -G spring
 USER spring:spring
 
 EXPOSE 8761
-ENTRYPOINT ["sh", "-c", "java -jar /app/discovery-service.jar"]
+ENTRYPOINT ["java", "-jar", "/app/discovery-service.jar"]

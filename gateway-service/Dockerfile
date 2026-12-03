@@ -19,4 +19,4 @@ RUN addgroup -S spring && adduser -S spring -G spring
 USER spring:spring
 
 EXPOSE 8080
-ENTRYPOINT ["sh", "-c", "java -jar /app/gateway-service.jar"]
+ENTRYPOINT ["java", "-jar", "/app/gateway-service.jar"]
