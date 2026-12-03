@@ -83,8 +83,6 @@ services:
       dockerfile: Dockerfile
     image: user-service:latest
     container_name: user-container
-    ports:
-      - "8081:8081"
     environment:
       - DB_URL=${USER_DB_URL}
       - DB_USERNAME=${USER_DB_USERNAME}
@@ -94,6 +92,8 @@ services:
     depends_on:
       user-db-service:
         condition: service_healthy
+      discovery-service:
+        condition: service_started
     networks:
       - user-net
       - erp-ss05-net
@@ -104,8 +104,6 @@ services:
       dockerfile: Dockerfile
     image: order-service:latest
     container_name: order-container
-    ports:
-      - "8082:8082"
     environment:
       - DB_URL=${ORDER_DB_URL}
       - DB_USERNAME=${ORDER_DB_USERNAME}
@@ -115,6 +113,8 @@ services:
     depends_on:
       order-db-service:
         condition: service_healthy
+      discovery-service:
+        condition: service_started
     networks:
       - order-net
       - erp-ss05-net
@@ -125,8 +125,6 @@ services:
       dockerfile: Dockerfile
     image: restaurant-service:latest
     container_name: restaurant-container
-    ports:
-      - "8083:8083"
     environment:
       - DB_URL=${RESTAURANT_DB_URL}
       - DB_USERNAME=${RESTAURANT_DB_USERNAME}
@@ -136,6 +134,8 @@ services:
     depends_on:
       restaurant-db-service:
         condition: service_healthy
+      discovery-service:
+        condition: service_started
     networks:
       - restaurant-net
       - erp-ss05-net
@@ -147,8 +147,6 @@ services:
     image: notification-service:latest
     container_name: notification-container
     restart: unless-stopped
-    ports:
-      - "8084:8084"
     environment:
       - DB_URL=${NOTIFICATION_DB_URL}
       - DB_USERNAME=${NOTIFICATION_DB_USERNAME}
@@ -157,6 +155,8 @@ services:
     depends_on:
       notification-db-service:
         condition: service_healthy
+      discovery-service:
+        condition: service_started
     networks:
       - notification-net
       - erp-ss05-net
@@ -176,6 +176,10 @@ services:
       - NOTIFICATION_SERVICE_HOST=notification-service
       - EUREKA_SERVER_HOST=discovery-service
 
+    depends_on:
+      discovery-service:
+        condition: service_started
+
     networks:
       - erp-ss05-net
 
@@ -186,6 +190,8 @@ services:
     image: discovery-service:latest
     container_name: discovery-container
     restart: unless-stopped
+    environment:
+        - EUREKA_SERVER_HOST=discovery-service
     ports:
       - "8761:8761"
     networks:
