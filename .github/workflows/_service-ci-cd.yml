@@ -7,15 +7,21 @@ on:
         description: Service directory and image name
         required: true
         type: string
+      deploy:
+        description: Deploy this service to the AWS VPS after publishing
+        required: false
+        default: false
+        type: boolean
 
 # Required repository setup:
 # 1. Actions must be enabled in GitHub.
 # 2. The caller workflow grants packages: write for GHCR publishing.
 # 3. GITHUB_TOKEN is provided automatically; no GHCR secret is required here.
 #
-# Required secrets only when adding the VPS deployment step later:
+# Required secrets for AWS VPS deployment:
 # VPS_HOST, VPS_USERNAME, VPS_SSH_KEY, VPS_PORT (optional, default 22),
 # GHCR_USERNAME, GHCR_TOKEN, and VPS_DEPLOY_PATH.
+# GHCR_TOKEN must be a token that can read private packages on the VPS.
 
 permissions:
   contents: read
@@ -96,3 +102,57 @@ jobs:
             ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ inputs.service }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ inputs.service }}
           cache-to: type=gha,mode=max,scope=${{ inputs.service }}
+
+  deploy:
+    name: Deploy ${{ inputs.service }} to AWS VPS
+    needs: publish
+    if: inputs.deploy == true && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      # Required GitHub repository secrets:
+      # VPS_HOST       = public IP or DNS of the AWS VPS
+      # VPS_USERNAME   = SSH user, for example ubuntu
+      # VPS_SSH_KEY    = private SSH key matching the VPS authorized_keys
+      # VPS_PORT       = SSH port, normally 22
+      # GHCR_USERNAME  = GitHub username or organization package owner
+      # GHCR_TOKEN     = PAT with read:packages permission
+      # VPS_DEPLOY_PATH = absolute path containing docker-compose.yml on VPS
+      - name: Deploy image to AWS VPS via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+          IMAGE_NAME: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ inputs.service }}
+          IMAGE_TAG: ${{ github.sha }}
+          SERVICE: ${{ inputs.service }}
+          VPS_DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          envs: GHCR_USERNAME,GHCR_TOKEN,IMAGE_NAME,IMAGE_TAG,SERVICE,VPS_DEPLOY_PATH
+          script_stop: true
+          script: |
+            set -eu
+
+            test -n "$VPS_DEPLOY_PATH" || { echo "VPS_DEPLOY_PATH is empty"; exit 1; }
+            test -f "$VPS_DEPLOY_PATH/docker-compose.yml" || {
+              echo "docker-compose.yml not found at $VPS_DEPLOY_PATH"
+              exit 1
+            }
+
+            cd "$VPS_DEPLOY_PATH"
+
+            echo "$GHCR_TOKEN" | docker login ghcr.io \
+              --username "$GHCR_USERNAME" --password-stdin
+
+            docker pull "$IMAGE_NAME:$IMAGE_TAG"
+            docker tag "$IMAGE_NAME:$IMAGE_TAG" "$SERVICE:latest"
+
+            # --no-build ensures the VPS runs the image from GHCR instead of
+            # rebuilding the source code locally.
+            docker compose up -d --no-build "$SERVICE"
+            docker image prune -f
+            docker compose ps "$SERVICE"

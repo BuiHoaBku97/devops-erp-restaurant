@@ -20,4 +20,6 @@ jobs:
     uses: ./.github/workflows/_service-ci-cd.yml
     with:
       service: notification-service
+      # Compose currently disables this service, so publish only.
+      deploy: false
     secrets: inherit

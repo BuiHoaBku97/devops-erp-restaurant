@@ -20,4 +20,5 @@ jobs:
     uses: ./.github/workflows/_service-ci-cd.yml
     with:
       service: discovery-service
+      deploy: true
     secrets: inherit

@@ -20,4 +20,5 @@ jobs:
     uses: ./.github/workflows/_service-ci-cd.yml
     with:
       service: gateway-service
+      deploy: true
     secrets: inherit
