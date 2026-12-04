@@ -81,6 +81,13 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Normalize GHCR image owner
+        id: image
+        env:
+          IMAGE_OWNER: ${{ github.repository_owner }}
+        shell: bash
+        run: echo "owner=${IMAGE_OWNER,,}" >> "$GITHUB_OUTPUT"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -98,8 +105,8 @@ jobs:
           file: ./${{ inputs.service }}/Dockerfile
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ inputs.service }}:latest
-            ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ inputs.service }}:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ steps.image.outputs.owner }}/${{ inputs.service }}:latest
+            ${{ env.REGISTRY }}/${{ steps.image.outputs.owner }}/${{ inputs.service }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ inputs.service }}
           cache-to: type=gha,mode=max,scope=${{ inputs.service }}
 
@@ -110,6 +117,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Normalize GHCR image owner
+        id: image
+        env:
+          IMAGE_OWNER: ${{ github.repository_owner }}
+        shell: bash
+        run: echo "owner=${IMAGE_OWNER,,}" >> "$GITHUB_OUTPUT"
+
       # Required GitHub repository secrets:
       # VPS_HOST       = public IP or DNS of the AWS VPS
       # VPS_USERNAME   = SSH user, for example ubuntu
@@ -123,7 +137,7 @@ jobs:
         env:
           GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
           GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
-          IMAGE_NAME: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ inputs.service }}
+          IMAGE_NAME: ${{ env.REGISTRY }}/${{ steps.image.outputs.owner }}/${{ inputs.service }}
           IMAGE_TAG: ${{ github.sha }}
           SERVICE: ${{ inputs.service }}
           VPS_DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
