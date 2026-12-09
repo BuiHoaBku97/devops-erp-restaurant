@@ -1,5 +1,31 @@
 services:
 
+  prometheus:
+    image: prom/prometheus:v2.45.0
+    container_name: erp-restaurant-prometheus
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: 0.35
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+              - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - erp-ss05-net
+
+  node-exporter:
+    image: prom/node-exporter:v1.6.0
+    container_name: erp-restaurant-node-exporter
+    restart: unless-stopped
+    mem_limit: 192m
+    cpus: 0.15
+    networks:
+      - erp-ss05-net
+
   user-db-service:
     image: postgres:17-alpine
     container_name: user-db-container
@@ -10,8 +36,7 @@ services:
       - POSTGRES_DB=user_db
       - POSTGRES_USER=${USER_DB_USERNAME}
       - POSTGRES_PASSWORD=${USER_DB_PW}
-    ports:
-      - "${USER_DB_PORT}:${POSTGRES_PORT}"
+
     volumes:
       - user-db-service-data:/var/lib/postgresql/data
     healthcheck:
@@ -84,6 +109,8 @@ services:
 
 volumes:
   user-db-service-data:
+  prometheus-data:
+    driver: local
 
 networks:
   user-net:

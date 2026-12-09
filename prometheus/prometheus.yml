@@ -1,0 +1,18 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'erp-restaurant'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets:
+          - 'discovery-service:8761'
+          - 'gateway-service:8080'
+          - 'user-service:8081'
+          - 'order-service:8082'
+          - 'restaurant-service:8083'
+          - 'notification-service:8084'
+  - job_name: 'vps-hardware'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['node-exporter:9100']
