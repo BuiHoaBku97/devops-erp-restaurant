@@ -10,10 +10,28 @@ services:
       - "9090:9090"
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
-              - prometheus-data:/prometheus
+      - ./prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus-data:/prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
+    networks:
+      - erp-ss05-net
+
+  alertmanager:
+    image: prom/alertmanager:v0.26.0
+    container_name: erp-restaurant-alertmanager
+    restart: unless-stopped
+    mem_limit: 192m
+    cpus: 0.15
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./prometheus/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
     networks:
       - erp-ss05-net
 
@@ -23,6 +41,15 @@ services:
     restart: unless-stopped
     mem_limit: 192m
     cpus: 0.15
+    pid: host
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--path.rootfs=/host/root'
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro,rslave
     networks:
       - erp-ss05-net
 
@@ -110,6 +137,8 @@ services:
 volumes:
   user-db-service-data:
   prometheus-data:
+    driver: local
+  alertmanager-data:
     driver: local
 
 networks:

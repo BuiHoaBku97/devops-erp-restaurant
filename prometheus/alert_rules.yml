@@ -1,0 +1,16 @@
+groups:
+  - name: host-resource-alerts
+    rules:
+      - alert: HostCPUOrMemoryUsageHigh
+        expr: >-
+          (100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)) > 90
+          or
+          ((1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100) > 90
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Host resource usage is above 90%'
+          description: >-
+            CPU or RAM usage on {{ $labels.instance }} has been above 90%
+            continuously for at least 1 minute.
