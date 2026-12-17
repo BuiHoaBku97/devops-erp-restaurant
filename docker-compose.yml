@@ -93,6 +93,12 @@ services:
         condition: service_healthy
       discovery-service:
         condition: service_started
+    logging:
+      driver: fluentd
+      options:
+        fluentd-address: "127.0.0.1:24224"
+        fluentd-async: "true"
+        tag: "erp-system.user"
     networks:
       - user-net
       - erp-ss05-net
@@ -117,6 +123,12 @@ services:
     depends_on:
       discovery-service:
         condition: service_started
+    logging:
+      driver: fluentd
+      options:
+        fluentd-address: "127.0.0.1:24224"
+        fluentd-async: "true"
+        tag: "erp-system.gateway"
     networks:
       - erp-ss05-net
 
@@ -131,6 +143,12 @@ services:
     cpus: 0.40
     ports:
       - "8761:8761"
+    logging:
+      driver: fluentd
+      options:
+        fluentd-address: "127.0.0.1:24224"
+        fluentd-async: "true"
+        tag: "erp-system.discovery"
     networks:
       - erp-ss05-net
 
