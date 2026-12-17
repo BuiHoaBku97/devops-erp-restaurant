@@ -36,3 +36,7 @@ management:
     metrics:
         tags:
             application: restaurant-service
+
+logging:
+    level:
+        root: INFO

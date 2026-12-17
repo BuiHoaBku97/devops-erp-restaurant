@@ -37,3 +37,7 @@ management:
   metrics:
     tags:
       application: notification-service
+
+logging:
+  level:
+    root: INFO

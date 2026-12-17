@@ -35,3 +35,7 @@ management:
     metrics:
         tags:
             application: user-service
+
+logging:
+    level:
+        root: INFO

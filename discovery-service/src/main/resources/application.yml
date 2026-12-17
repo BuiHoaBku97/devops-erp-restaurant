@@ -25,3 +25,7 @@ management:
     metrics:
         tags:
             application: discovery-service
+
+logging:
+    level:
+        root: INFO
